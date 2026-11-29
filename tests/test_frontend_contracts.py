@@ -40,6 +40,18 @@ def test_homepage_leads_with_spl_identity_then_matches_played(client, league_dat
     assert 'home-match-tabs' in content
 
 
+def test_homepage_sponsor_rail_uses_labeled_samples_when_empty(client, league_data):
+    response = client.get(reverse('home'))
+    content = response.content.decode()
+
+    assert response.status_code == 200
+    assert 'aria-label="SPL sponsor showcase"' in content
+    assert content.count('class="partner-card partner-card--sample"') == 3
+    assert content.count('Sample sponsor') == 3
+    assert 'Illustrative partner' in content
+    assert 'Talk to the organisers' in content
+
+
 def test_match_rows_and_scorecards_show_the_recorded_stage(client, league_data):
     match = league_data['match']
     match.stage = 'Semi Final'
