@@ -50,8 +50,8 @@ def test_match_rows_and_scorecards_show_the_recorded_stage(client, league_data):
 
     assert listing.status_code == 200
     assert detail.status_code == 200
-    assert 'class="match-stage-badge">Semi Final</span>' in listing.content.decode()
-    assert 'class="match-stage-badge">Semi Final</span>' in detail.content.decode()
+    assert 'class="match-stage-badge" data-stage="Semi Final">Semi Final</span>' in listing.content.decode()
+    assert 'class="match-stage-badge" data-stage="Semi Final">Semi Final</span>' in detail.content.decode()
 
 
 def test_leaderboard_categories_are_tabs_in_requested_order(client, league_data):
