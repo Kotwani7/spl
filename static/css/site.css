@@ -636,13 +636,6 @@ body.dialog-open {
   text-decoration:underline;
   text-underline-offset:4px
 }
-.photo-caption {
-  position:absolute;
-  bottom:13px;
-  right:0;
-  font-size:12px;
-  color:#e2e8f0
-}
 .league-line {
   background:#fff;
   border-bottom:1px solid var(--line)
@@ -2770,11 +2763,6 @@ textarea {
   .hero-shade {
     background:linear-gradient(90deg,#071020e0 0%,#07102066 70%,#07102020),linear-gradient(0deg,#071020b3,transparent 70%)
   }
-  .photo-caption {
-    font-size:12px;
-    left:0;
-    right:auto
-  }
   .league-line>.container {
     min-height:56px;
     font-size:12px;
@@ -3535,11 +3523,6 @@ textarea {
     font-size:12px;
     margin-left:auto;
     min-height:30px
-  }
-  .photo-caption {
-    font-size:12px;
-    bottom:12px;
-    letter-spacing:.01em
   }
   .hero-photo {
     object-position:61% 100%
@@ -4678,9 +4661,6 @@ input:focus-visible,select:focus-visible,textarea:focus-visible {
   .info-list dd,.info-list dt {
     font-size:13px
   }
-  .photo-caption {
-    font-size:12px
-  }
   .footer-top>div>a:not(.brand) {
     min-height:44px
   }
@@ -5538,9 +5518,9 @@ body[data-page="home"] .team-mark:before {
 }
 .home-sponsor-chip {
   display:flex;
-  flex:0 0 205px;
+  flex:0 0 220px;
   min-width:0;
-  min-height:58px;
+  min-height:62px;
   align-items:center;
   gap:11px;
   padding:7px 10px;
@@ -5582,12 +5562,14 @@ body[data-page="home"] .team-mark:before {
   gap:3px
 }
 .home-sponsor-copy strong {
+  display:-webkit-box;
   overflow:hidden;
   color:#fff;
   font-size:12px;
   line-height:1.2;
-  text-overflow:ellipsis;
-  white-space:nowrap
+  overflow-wrap:anywhere;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2
 }
 .home-sponsor-copy small {
   color:#d4deed;
@@ -5605,7 +5587,7 @@ body[data-page="home"] .team-mark:before {
   }
   .home-sponsor-chip {
     flex-basis:min(72vw,220px);
-    min-height:54px;
+    min-height:62px;
     padding:6px 9px
   }
   .home-sponsor-mark {
