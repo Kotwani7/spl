@@ -5392,3 +5392,228 @@ input:focus-visible,select:focus-visible,textarea:focus-visible {
     transition:none
   }
 }
+
+/* Keep the homepage aligned with the cleaner surfaces used on other pages. */
+body[data-page="home"] .team-mark,
+body[data-page="home"] .team-mark img {
+  background:transparent
+}
+body[data-page="home"] .team-mark:before {
+  border-color:transparent
+}
+.teams-band {
+  color:var(--ink);
+  background:transparent;
+  border-color:transparent
+}
+.teams-band .eyebrow {
+  color:var(--spl-blue)
+}
+.teams-band h2,.rail-team h3 {
+  color:var(--ink)
+}
+.teams-band .text-link {
+  color:var(--spl-blue)
+}
+.teams-rail {
+  padding:4px 0 12px;
+  scrollbar-color:#9caac0 transparent
+}
+.rail-team,.rail-team:nth-child(4n+1),.rail-team:nth-child(4n+2),
+.rail-team:nth-child(4n+3),.rail-team:nth-child(4n+4) {
+  min-height:0;
+  padding:12px 8px;
+  border:0;
+  border-bottom:2px solid var(--line);
+  border-radius:0;
+  color:var(--ink);
+  background:transparent;
+  box-shadow:none
+}
+.rail-team:hover {
+  background:transparent;
+  filter:none;
+  transform:translateY(-3px)
+}
+.rail-team .team-mark.large,.champion .team-mark {
+  border:0;
+  background:transparent;
+  box-shadow:none
+}
+.league-editorial {
+  align-items:stretch
+}
+.auction-story {
+  border:1px solid var(--line);
+  border-left:5px solid var(--spl-blue);
+  border-radius:10px;
+  color:var(--ink);
+  background:transparent
+}
+.auction-story .eyebrow,.champions-section .eyebrow {
+  color:var(--spl-blue)
+}
+.auction-story h2,.champions-section h2,.champions-section h3,
+.champion h3,.champion p {
+  color:var(--ink)
+}
+.auction-story>p:not(.eyebrow),.story-note {
+  color:var(--muted)
+}
+.editorial-watermark {
+  color:#1d4ed812
+}
+.season-note {
+  padding:22px 0 22px 24px;
+  border:0;
+  border-left:5px solid var(--spl-orange);
+  border-radius:0;
+  color:var(--ink);
+  background:transparent
+}
+.season-note .eyebrow,.season-facts b,.champion-label {
+  color:var(--spl-orange)
+}
+.season-note h2,.season-note h3 {
+  color:var(--ink)
+}
+.season-facts span,.season-note>p:not(.eyebrow) {
+  color:var(--muted)
+}
+.season-note>h3 {
+  border-top-color:var(--line)
+}
+.season-note .text-link,.champions-section .section-head .text-link {
+  color:var(--spl-blue)
+}
+.champions-section {
+  color:var(--ink);
+  background:transparent;
+  border-block:1px solid var(--line)
+}
+.champion {
+  margin:8px 0;
+  padding:16px 10px;
+  border:0;
+  border-bottom:1px solid var(--line);
+  border-left:3px solid var(--spl-orange);
+  border-radius:0;
+  color:var(--ink);
+  background:transparent
+}
+.champion-season {
+  color:var(--spl-blue)
+}
+
+.home-sponsor-showcase {
+  max-width:760px;
+  margin-top:22px
+}
+.home-sponsor-heading {
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:16px;
+  margin-bottom:8px;
+  color:#fff;
+  font-size:10px;
+  font-weight:800;
+  letter-spacing:.15em
+}
+.home-sponsor-heading a {
+  color:#fff078;
+  font-size:11px;
+  font-weight:650;
+  letter-spacing:0;
+  text-decoration:underline;
+  text-underline-offset:3px
+}
+.home-sponsor-rail {
+  display:flex;
+  gap:10px;
+  overflow-x:auto;
+  padding:2px 2px 8px;
+  scroll-snap-type:x proximity;
+  scrollbar-color:#ffffff6b transparent
+}
+.home-sponsor-chip {
+  display:flex;
+  flex:0 0 205px;
+  min-width:0;
+  min-height:58px;
+  align-items:center;
+  gap:11px;
+  padding:7px 10px;
+  border:1px solid #ffffff60;
+  border-radius:8px;
+  color:#fff;
+  background:transparent;
+  scroll-snap-align:start;
+  transition:border-color .15s,transform .15s
+}
+.home-sponsor-chip:hover {
+  transform:translateY(-2px);
+  border-color:#fff078
+}
+.home-sponsor-chip:focus-visible {
+  outline:3px solid #fff078;
+  outline-offset:2px
+}
+.home-sponsor-mark {
+  display:grid;
+  width:38px;
+  height:38px;
+  flex:0 0 38px;
+  place-items:center;
+  overflow:hidden;
+  color:#fff078;
+  font:800 13px/1 var(--display)
+}
+.home-sponsor-mark img {
+  width:100%;
+  height:100%;
+  object-fit:contain;
+  background:transparent
+}
+.home-sponsor-copy {
+  display:flex;
+  min-width:0;
+  flex-direction:column;
+  gap:3px
+}
+.home-sponsor-copy strong {
+  overflow:hidden;
+  color:#fff;
+  font-size:12px;
+  line-height:1.2;
+  text-overflow:ellipsis;
+  white-space:nowrap
+}
+.home-sponsor-copy small {
+  color:#d4deed;
+  font-size:10px;
+  line-height:1.2
+}
+@media(max-width:520px) {
+  .home-sponsor-showcase {
+    margin-top:17px
+  }
+  .home-sponsor-rail {
+    gap:8px;
+    margin-right:-18px;
+    padding-right:18px
+  }
+  .home-sponsor-chip {
+    flex-basis:min(72vw,220px);
+    min-height:54px;
+    padding:6px 9px
+  }
+  .home-sponsor-mark {
+    width:34px;
+    height:34px;
+    flex-basis:34px
+  }
+  .season-note {
+    padding:20px 0 20px 18px
+  }
+}

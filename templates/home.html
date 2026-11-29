@@ -46,6 +46,58 @@
         The home of Sindhi Premier League.</span>
       </p>
       <a class="btn btn-light" href="{% url 'matches' %}">Explore the match centre</a>
+      <div class="home-sponsor-showcase">
+        <div class="home-sponsor-heading">
+          <span>LEAGUE SPONSORS</span>
+          <a href="{% url 'sponsors' %}">Sponsor details</a>
+        </div>
+        <div class="home-sponsor-rail"
+             tabindex="0"
+             role="region"
+             aria-label="League sponsors">
+          {% for sponsor in sponsors %}
+            <a class="home-sponsor-chip" href="{% url 'sponsors' %}">
+              <span class="home-sponsor-mark">
+                {% if sponsor.logo %}
+                  <img src="{{ sponsor.logo.url }}"
+                       alt=""
+                       loading="lazy"
+                       width="42"
+                       height="42">
+                {% else %}
+                  {{ sponsor.name|initials }}
+                {% endif %}
+              </span>
+              <span class="home-sponsor-copy">
+                <strong>{{ sponsor.name }}</strong>
+                <small>{{ sponsor.get_category_display }}</small>
+              </span>
+            </a>
+          {% empty %}
+            <a class="home-sponsor-chip home-sponsor-chip--sample" href="{% url 'sponsors' %}">
+              <span class="home-sponsor-mark" aria-hidden="true">BC</span>
+              <span class="home-sponsor-copy">
+                <strong>Boundary &amp; Co.</strong>
+                <small>Sample sponsor</small>
+              </span>
+            </a>
+            <a class="home-sponsor-chip home-sponsor-chip--sample" href="{% url 'sponsors' %}">
+              <span class="home-sponsor-mark" aria-hidden="true">RP</span>
+              <span class="home-sponsor-copy">
+                <strong>Rally Point Café</strong>
+                <small>Sample sponsor</small>
+              </span>
+            </a>
+            <a class="home-sponsor-chip home-sponsor-chip--sample" href="{% url 'sponsors' %}">
+              <span class="home-sponsor-mark" aria-hidden="true">UH</span>
+              <span class="home-sponsor-copy">
+                <strong>Ulhasnagar Sports Hub</strong>
+                <small>Sample sponsor</small>
+              </span>
+            </a>
+          {% endfor %}
+        </div>
+      </div>
       <div class="hero-season">
         {% if ui.tournament %}
           <span>THE LATEST CHAPTER</span>
@@ -328,76 +380,6 @@
           <p class="muted">Champions will be shown when a final result is confirmed.</p>
         {% endfor %}
       </div>
-    </div>
-  </section>
-  <section class="container section partners-section">
-    <div class="section-head">
-      <div>
-        <p class="eyebrow">THE SPL SPONSOR SHOWCASE</p>
-        <h2>Backing the league.</h2>
-      </div>
-      <a class="text-link" href="{% url 'sponsors' %}">Partner with SPL</a>
-    </div>
-    <div class="partners-showcase">
-      <div class="partner-rail"
-           tabindex="0"
-           role="region"
-           aria-label="SPL sponsor showcase">
-        {% for sponsor in sponsors %}
-          <article class="partner-card">
-            <div class="partner-mark">
-              {% if sponsor.logo %}
-                <img src="{{ sponsor.logo.url }}"
-                     alt="{{ sponsor.name }} logo"
-                     loading="lazy"
-                     width="72"
-                     height="72">
-              {% else %}
-                <span aria-hidden="true">{{ sponsor.name|initials }}</span>
-              {% endif %}
-            </div>
-            <span class="partner-category">{{ sponsor.get_category_display }}</span>
-            <h3>{{ sponsor.name }}</h3>
-            {% if sponsor.website %}
-              <a class="partner-action"
-                 href="{{ sponsor.website }}"
-                 target="_blank"
-                 rel="noopener noreferrer">Visit sponsor</a>
-            {% else %}
-              <span class="partner-support">Official SPL sponsor</span>
-            {% endif %}
-          </article>
-        {% empty %}
-          <article class="partner-card partner-card--sample">
-            <span class="partner-sample">Sample sponsor</span>
-            <div class="partner-mark"><span aria-hidden="true">BC</span></div>
-            <span class="partner-category">SPORTSWEAR · DEMO</span>
-            <h3>Boundary &amp; Co.</h3>
-            <span class="partner-support">Illustrative partner</span>
-          </article>
-          <article class="partner-card partner-card--sample">
-            <span class="partner-sample">Sample sponsor</span>
-            <div class="partner-mark"><span aria-hidden="true">RP</span></div>
-            <span class="partner-category">MATCHDAY · DEMO</span>
-            <h3>Rally Point Café</h3>
-            <span class="partner-support">Illustrative partner</span>
-          </article>
-          <article class="partner-card partner-card--sample">
-            <span class="partner-sample">Sample sponsor</span>
-            <div class="partner-mark"><span aria-hidden="true">UH</span></div>
-            <span class="partner-category">COMMUNITY · DEMO</span>
-            <h3>Ulhasnagar Sports Hub</h3>
-            <span class="partner-support">Illustrative partner</span>
-          </article>
-        {% endfor %}
-      </div>
-      <aside class="league-updates">
-        <span class="updates-icon" aria-hidden="true">SPL</span>
-        <p class="eyebrow">JOIN THE LINE-UP</p>
-        <h3>Put your brand in the game.</h3>
-        <p>Connect with local players, families and cricket fans through the league.</p>
-        <a class="partner-action" href="{% url 'contact' %}">Talk to the organisers</a>
-      </aside>
     </div>
   </section>
 {% endblock %}
