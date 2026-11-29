@@ -3,7 +3,7 @@
 import pytest
 from django.urls import reverse
 
-from league.models import PlayerMatchStat
+from league.models import Match, PlayerMatchStat
 from league.templatetags.league_ui import score_for, team_colour
 
 
@@ -14,6 +14,63 @@ def test_homepage_uses_the_recorded_season(client, league_data):
     assert 'SEASON 99' in content
     assert '22–26 JANUARY 2027' not in content
     assert 'href="/auction/"' in content
+
+
+def test_homepage_leads_with_spl_identity_then_matches_played(client, league_data):
+    Match.objects.create(
+        tournament=league_data['tournament'],
+        team_a=league_data['team_a'],
+        team_b=league_data['team_b'],
+        status='completed',
+    )
+    Match.objects.create(
+        tournament=league_data['tournament'],
+        team_a=league_data['team_a'],
+        team_b=league_data['team_b'],
+        status='scheduled',
+    )
+    response = client.get(reverse('home'))
+    content = response.content.decode()
+
+    assert response.status_code == 200
+    assert response.context['matches_count'] == 1
+    assert 'alt="SPL logo"' in content
+    assert content.index('class="home-brandline"') < content.index('class="home-stats')
+    assert 'MATCHES PLAYED' in content
+    assert 'home-match-tabs' in content
+
+
+def test_match_rows_and_scorecards_show_the_recorded_stage(client, league_data):
+    match = league_data['match']
+    match.stage = 'Semi Final'
+    match.save(update_fields=['stage'])
+
+    listing = client.get(reverse('matches'))
+    detail = client.get(reverse('match_detail', args=[match.pk]))
+
+    assert listing.status_code == 200
+    assert detail.status_code == 200
+    assert 'class="match-stage-badge">Semi Final</span>' in listing.content.decode()
+    assert 'class="match-stage-badge">Semi Final</span>' in detail.content.decode()
+
+
+def test_leaderboard_categories_are_tabs_in_requested_order(client, league_data):
+    response = client.get(reverse('leaderboards'), {'season': 99})
+    content = response.content.decode()
+    tab_ids = [
+        'leaderboard-mvp-tab',
+        'leaderboard-batsman-tab',
+        'leaderboard-bowler-tab',
+        'leaderboard-fielder-tab',
+    ]
+
+    assert response.status_code == 200
+    assert [content.index(tab_id) for tab_id in tab_ids] == sorted(
+        content.index(tab_id) for tab_id in tab_ids
+    )
+    assert 'aria-label="Leaderboard category"' in content
+    assert 'Most dot balls' in content
+    assert 'Most appearances' in content
 
 
 def test_profile_keeps_recorded_figures_and_season_controls(client, league_data):

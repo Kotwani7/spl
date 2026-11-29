@@ -47,7 +47,7 @@ def about(request):
 
 def home(request):
     current=Tournament.objects.filter(is_current=True).first() or Tournament.objects.order_by("-season").first()
-    return render(request,"home.html",{"tournament":current,"teams_count":Team.objects.count(),"matches_count":Match.objects.count(),"players_count":Player.objects.count(),"sponsors":Sponsor.objects.all()[:4],"live_matches":Match.objects.filter(status="live").select_related("team_a","team_b","tournament")[:3]})
+    return render(request,"home.html",{"tournament":current,"teams_count":Team.objects.count(),"matches_count":Match.objects.filter(status="completed").count(),"players_count":Player.objects.count(),"sponsors":Sponsor.objects.all()[:4],"live_matches":Match.objects.filter(status="live").select_related("team_a","team_b","tournament")[:3]})
 def teams(request):
     qs=Team.objects.select_related("tournament").prefetch_related("players").annotate(matches_played_count=Count("player_match_stats__match",distinct=True))
     season = _season_filter(request)

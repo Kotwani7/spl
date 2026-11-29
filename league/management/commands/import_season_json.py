@@ -128,9 +128,72 @@ def import_season_rows(rows, season):
         "innings_created": 0,
         "identity_review": [],
     }
+
+    teams_by_name = {
+        team.name: team for team in Team.objects.filter(tournament=tournament)
+    }
+
+    def get_team(name):
+        team = teams_by_name.get(name)
+        if team is None:
+            team, _ = Team.objects.get_or_create(
+                tournament=tournament,
+                name=name,
+                defaults={"short_name": name[:20]},
+            )
+            teams_by_name[name] = team
+        return team
+
+    matches_by_url = {}
+    matches_by_fallback = {}
+    for old_match in Match.objects.filter(tournament=tournament).order_by("pk"):
+        if old_match.cricheroes_url:
+            matches_by_url.setdefault(old_match.cricheroes_url, old_match)
+        matches_by_fallback.setdefault(
+            (
+                old_match.team_a_id,
+                old_match.team_b_id,
+                old_match.date,
+                old_match.stage,
+            ),
+            old_match,
+        )
+
+    stats_by_match = {}
+    for existing_stat in PlayerMatchStat.objects.filter(
+        match__tournament=tournament
+    ).order_by("pk"):
+        stats_by_match.setdefault(existing_stat.match_id, {})[
+            existing_stat.player_id
+        ] = existing_stat
+
+    innings_by_match = {}
+    for existing_innings in Innings.objects.filter(
+        match__tournament=tournament
+    ).order_by("pk"):
+        innings_by_match[
+            (existing_innings.match_id, existing_innings.innings_number)
+        ] = existing_innings
+    live_innings_ids = set(
+        Innings.objects.filter(
+            match__tournament=tournament,
+            deliveries__isnull=False,
+        ).values_list("pk", flat=True).distinct()
+    )
+
     player_candidates = {}
     for player in Player.objects.all():
         player_candidates.setdefault(_player_key(player.name), []).append(player)
+
+    through_model = Player.teams.through
+    linked_player_teams = set(
+        through_model.objects.values_list("player_id", "team_id")
+    )
+    pending_player_teams = set()
+    pending_stats = {}
+    changed_stats = {}
+    pending_innings = {}
+    changed_innings = {}
 
     for row in rows:
         team_a_name = str(row.get("teamA") or "").strip()
@@ -138,20 +201,18 @@ def import_season_rows(rows, season):
         if not team_a_name or not team_b_name:
             raise ValueError(f"Match {row.get('id')}: team names are required")
 
-        team_a, _ = Team.objects.get_or_create(
-            tournament=tournament,
-            name=team_a_name,
-            defaults={"short_name": team_a_name[:20]},
-        )
-        team_b, _ = Team.objects.get_or_create(
-            tournament=tournament,
-            name=team_b_name,
-            defaults={"short_name": team_b_name[:20]},
-        )
+        team_a = get_team(team_a_name)
+        team_b = get_team(team_b_name)
 
         match_date = date.fromisoformat(row["date"]) if row.get("date") else None
         match_id = str(row.get("id") or "").strip()
         cricheroes_url = f"https://cricheroes.com/match/{match_id}" if match_id else ""
+        fallback_key = (
+            team_a.pk,
+            team_b.pk,
+            match_date,
+            row.get("stage", ""),
+        )
         result_text = str(row.get("result") or "").strip()
         winner = None
         if result_text:
@@ -160,18 +221,11 @@ def import_season_rows(rows, season):
             elif result_text.casefold().startswith(team_b.name.casefold()):
                 winner = team_b
 
-        if cricheroes_url:
-            existing = Match.objects.filter(
-                tournament=tournament, cricheroes_url=cricheroes_url
-            ).first()
-        else:
-            existing = Match.objects.filter(
-                tournament=tournament,
-                team_a=team_a,
-                team_b=team_b,
-                date=match_date,
-                stage=row.get("stage", ""),
-            ).first()
+        existing = (
+            matches_by_url.get(cricheroes_url)
+            if cricheroes_url
+            else matches_by_fallback.get(fallback_key)
+        )
 
         existing_scorecard = existing.full_scorecard if existing else {}
         incoming_scorecard = {
@@ -199,22 +253,31 @@ def import_season_rows(rows, season):
             "best_bowlers": row.get("bestBowlers") or (existing.best_bowlers if existing else []),
             "full_scorecard": _merge_scorecard(existing_scorecard, incoming_scorecard),
         }
-        if cricheroes_url:
-            match, created = Match.objects.update_or_create(
+        if existing:
+            previous_fallback_key = (
+                existing.team_a_id,
+                existing.team_b_id,
+                existing.date,
+                existing.stage,
+            )
+            if matches_by_fallback.get(previous_fallback_key) is existing:
+                matches_by_fallback.pop(previous_fallback_key, None)
+            for field, value in defaults.items():
+                setattr(existing, field, value)
+            existing.save(update_fields=list(defaults))
+            match = existing
+            created = False
+        else:
+            match = Match.objects.create(
                 tournament=tournament,
                 cricheroes_url=cricheroes_url,
-                defaults=defaults,
+                **defaults,
             )
-        else:
-            match, created = Match.objects.update_or_create(
-                tournament=tournament,
-                team_a=team_a,
-                team_b=team_b,
-                date=match_date,
-                stage=row.get("stage", ""),
-                defaults=defaults,
-            )
+            created = True
         counts["matches_created" if created else "matches_updated"] += 1
+        if cricheroes_url:
+            matches_by_url[cricheroes_url] = match
+        matches_by_fallback[fallback_key] = match
 
         resolved_players = {}
 
@@ -230,19 +293,21 @@ def import_season_rows(rows, season):
             player = candidates[0] if len(candidates) == 1 else None
             if len(candidates) > 1:
                 candidate_ids = [candidate.pk for candidate in candidates]
-                match_candidates = list(
-                    PlayerMatchStat.objects.filter(
-                        match=match, player_id__in=candidate_ids
-                    ).values_list("player_id", flat=True).distinct()
-                )
+                current_match_stats = stats_by_match.get(match.pk, {})
+                match_candidates = {
+                    candidate_id
+                    for candidate_id in candidate_ids
+                    if candidate_id in current_match_stats
+                }
                 if len(match_candidates) == 1:
-                    player = next(p for p in candidates if p.pk == match_candidates[0])
+                    selected_id = next(iter(match_candidates))
+                    player = next(p for p in candidates if p.pk == selected_id)
                 elif len(match_candidates) > 1:
                     player = None
                 elif team is not None:
                     team_candidates = [
                         candidate for candidate in candidates
-                        if candidate.teams.filter(pk=team.pk).exists()
+                        if (candidate.pk, team.pk) in linked_player_teams
                     ]
                     if len(team_candidates) == 1:
                         player = team_candidates[0]
@@ -281,23 +346,26 @@ def import_season_rows(rows, season):
             if batting_team is None:
                 continue
             bowling_team = team_b if batting_team.pk == team_a.pk else team_a
-            current_innings = Innings.objects.filter(
-                match=match, innings_number=innings_number
-            ).first()
+            innings_key = (match.pk, innings_number)
+            current_innings = innings_by_match.get(innings_key)
             # Preserve live scoring data if deliveries have already been recorded.
-            if current_innings and current_innings.deliveries.exists():
+            if current_innings and current_innings.pk in live_innings_ids:
                 continue
-            _, innings_created = Innings.objects.update_or_create(
-                match=match,
-                innings_number=innings_number,
-                defaults={
-                    "batting_team": batting_team,
-                    "bowling_team": bowling_team,
-                    "total_runs": int(innings_data.get("runs") or 0),
-                    "wickets": int(innings_data.get("wickets") or 0),
-                    "legal_balls": over_balls(innings_data.get("overs")),
-                },
-            )
+            innings_created = current_innings is None
+            if innings_created:
+                current_innings = Innings(
+                    match=match,
+                    innings_number=innings_number,
+                )
+                innings_by_match[innings_key] = current_innings
+                pending_innings[innings_key] = current_innings
+            current_innings.batting_team = batting_team
+            current_innings.bowling_team = bowling_team
+            current_innings.total_runs = int(innings_data.get("runs") or 0)
+            current_innings.wickets = int(innings_data.get("wickets") or 0)
+            current_innings.legal_balls = over_balls(innings_data.get("overs"))
+            if current_innings.pk:
+                changed_innings[current_innings.pk] = current_innings
             counts["innings_saved"] += 1
             counts["innings_created"] += int(innings_created)
 
@@ -367,16 +435,75 @@ def import_season_rows(rows, season):
             team = stat.pop("team")
             balls = stat.pop("_bowling_balls", 0)
             stat["bowling_overs"] = f"{balls // 6}.{balls % 6}"
-            if not player.teams.filter(pk=team.pk).exists():
-                player.teams.add(team)
+            team_link = (player.pk, team.pk)
+            if team_link not in linked_player_teams:
+                linked_player_teams.add(team_link)
+                pending_player_teams.add(team_link)
                 counts["team_links_added"] += 1
-            _, stat_created = PlayerMatchStat.objects.update_or_create(
-                match=match,
-                player=player,
-                defaults={"team": team, **stat},
-            )
+
+            match_stats = stats_by_match.setdefault(match.pk, {})
+            stat_object = match_stats.get(player.pk)
+            if stat_object is None:
+                stat_object = PlayerMatchStat(
+                    match=match,
+                    player=player,
+                    team=team,
+                    **stat,
+                )
+                match_stats[player.pk] = stat_object
+                pending_stats[(match.pk, player.pk)] = stat_object
+                stat_created = True
+            else:
+                stat_object.team = team
+                for field, value in stat.items():
+                    setattr(stat_object, field, value)
+                if stat_object.pk:
+                    changed_stats[stat_object.pk] = stat_object
+                stat_created = False
             counts["stats_saved"] += 1
             counts["stats_created"] += int(stat_created)
+
+    stat_fields = [
+        "team",
+        "runs",
+        "balls_faced",
+        "fours",
+        "sixes",
+        "batting_dismissed",
+        "bowling_overs",
+        "bowling_runs",
+        "wickets",
+        "dot_balls",
+        "bowling_maidens",
+        "played_in_squad",
+    ]
+    if pending_stats:
+        PlayerMatchStat.objects.bulk_create(
+            list(pending_stats.values()), batch_size=500
+        )
+    if changed_stats:
+        PlayerMatchStat.objects.bulk_update(
+            list(changed_stats.values()), stat_fields, batch_size=500
+        )
+    if pending_innings:
+        Innings.objects.bulk_create(
+            list(pending_innings.values()), batch_size=500
+        )
+    if changed_innings:
+        Innings.objects.bulk_update(
+            list(changed_innings.values()),
+            ["batting_team", "bowling_team", "total_runs", "wickets", "legal_balls"],
+            batch_size=500,
+        )
+    if pending_player_teams:
+        through_model.objects.bulk_create(
+            [
+                through_model(player_id=player_id, team_id=team_id)
+                for player_id, team_id in pending_player_teams
+            ],
+            ignore_conflicts=True,
+            batch_size=500,
+        )
 
     return counts
 

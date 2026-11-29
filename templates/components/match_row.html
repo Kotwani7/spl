@@ -3,7 +3,8 @@
    href="{% url 'match_detail' match.pk %}">
   <div class="match-row-meta">
     <span{% if match.status == 'live' %} class="live-label"{% endif %}>{{ match.get_status_display }}</span>
-    <span>Season {{ match.tournament.season }} · {{ match.stage|default:"League match" }}</span>
+    <span>Season {{ match.tournament.season }}</span>
+    <span class="match-stage-badge">{{ match.stage|default:"Stage not recorded" }}</span>
     <span>{{ match.date|date:"d M Y"|default:"Date to be announced" }}</span>
   </div>
   <div class="match-row-teams">

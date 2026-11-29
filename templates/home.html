@@ -22,12 +22,21 @@
     </picture>
     <div class="hero-shade"></div>
     <div class="container hero-content">
-      <p class="eyebrow">ULHASNAGAR. UNITED BY CRICKET.</p>
-      <h1>
-        OUR CITY.
-        <br>
-        OUR <span>CRICKET.</span>
-      </h1>
+      <div class="home-brandline">
+        <img class="home-logo"
+             src="{% static 'assets/favicon.svg' %}"
+             alt="SPL logo"
+             width="76"
+             height="76">
+        <div>
+          <p class="eyebrow">SINDHI PREMIER LEAGUE · ULHASNAGAR</p>
+          <h1>
+            OUR CITY.
+            <br>
+            OUR <span>CRICKET.</span>
+          </h1>
+        </div>
+      </div>
       <p>
         <span class="desktop-only">The teams. The rivalries. The moments that bring us together.
           <br>
@@ -49,17 +58,26 @@
       <span class="photo-caption">Adelaide Oval · Photo: Marcus Wallis</span>
     </div>
   </section>
-  <div class="league-line">
-    <div class="container">
-      <span>THE HOME OF COMMUNITY CRICKET</span>
-      <div>
-        <b>{{ matches_count|default:0 }}</b> matches<span class="line-dot">/</span>
-        <b>{{ players_count|default:0 }}</b> players<span class="line-dot">/</span>
-        <b>{{ ui.seasons|length }}</b> seasons
-      </div>
+  <section class="home-stats container" aria-label="SPL at a glance">
+    <article class="home-stat home-stat--matches">
+      <span class="home-stat-label">MATCHES PLAYED</span>
+      <strong>{{ matches_count|default:0 }}</strong>
+      <span class="home-stat-caption">Across all recorded SPL seasons</span>
+      <a href="{% url 'matches' %}">Explore match results</a>
+    </article>
+    <article class="home-stat home-stat--players">
+      <span class="home-stat-label">PLAYERS</span>
+      <strong>{{ players_count|default:0 }}</strong>
+      <span class="home-stat-caption">Part of the SPL community</span>
+      <a href="{% url 'players' %}">Meet the players</a>
+    </article>
+    <article class="home-stat home-stat--seasons">
+      <span class="home-stat-label">SEASONS</span>
+      <strong>{{ ui.seasons|length }}</strong>
+      <span class="home-stat-caption">Stories across the archive</span>
       <a href="{% url 'about' %}">Our story</a>
-    </div>
-  </div>
+    </article>
+  </section>
   <div class="container section home-top-grid">
     <section>
       <div class="section-head">
@@ -71,23 +89,29 @@
         </div>
         <a class="text-link" href="{% url 'matches' %}">All matches</a>
       </div>
-      <div class="tabs"
+      <div class="tabs home-match-tabs"
            data-local-tabs
            role="tablist"
            aria-label="Match selection">
-        <button type="button"
+        <button class="home-tab home-tab--results"
+                data-home-tab="results"
+                type="button"
                 role="tab"
                 aria-selected="true"
                 aria-controls="latest-results"
                 id="results-tab">Results</button>
-        <button type="button"
+        <button class="home-tab home-tab--upcoming"
+                data-home-tab="upcoming"
+                type="button"
                 role="tab"
                 aria-selected="false"
                 aria-controls="upcoming-fixtures"
                 id="fixtures-tab"
                 tabindex="-1">Upcoming</button>
         {% if ui.live %}
-          <button type="button"
+          <button class="home-tab home-tab--live"
+                  data-home-tab="live"
+                  type="button"
                   role="tab"
                   aria-selected="false"
                   aria-controls="home-live"

@@ -23,14 +23,79 @@
         <button class="btn" type="submit">Apply filter</button>
       </form>
     </details>
-    <div class="leaderboard-grid">
-      {% include "components/ranking.html" with title="Most runs" eyebrow="ORANGE CAP · BATTING" rows=stats.batting kind="batting" unit="RUNS" %}
-      {% include "components/ranking.html" with title="Most wickets" eyebrow="PURPLE CAP · BOWLING" rows=stats.bowling kind="bowling" unit="WKTS" %}
-      {% include "components/ranking.html" with title="Most valuable player" eyebrow="ALL-ROUND IMPACT" rows=stats.mvp kind="mvp" unit="PTS" %}
-      {% include "components/ranking.html" with title="Most dot balls" eyebrow="BUILDING THE PRESSURE" rows=stats.dot_balls kind="dots" unit="DOTS" %}
-      {% include "components/ranking.html" with title="Most appearances" eyebrow="SHOWING UP FOR THE TEAM" rows=stats.appearances kind="appearances" unit="MATCHES" %}
-      {% include "components/ranking.html" with title="Fielding contributions" eyebrow="SAFE HANDS" rows=stats.fielding kind="fielding" unit="DISM." %}
+    <div class="tabs leaderboard-tabs"
+         data-local-tabs
+         role="tablist"
+         aria-label="Leaderboard category">
+      <button class="leaderboard-tab leaderboard-tab--mvp"
+              type="button"
+              role="tab"
+              id="leaderboard-mvp-tab"
+              aria-controls="leaderboard-mvp-panel"
+              aria-selected="true">MVP</button>
+      <button class="leaderboard-tab leaderboard-tab--batsman"
+              type="button"
+              role="tab"
+              id="leaderboard-batsman-tab"
+              aria-controls="leaderboard-batsman-panel"
+              aria-selected="false"
+              tabindex="-1">Batsman</button>
+      <button class="leaderboard-tab leaderboard-tab--bowler"
+              type="button"
+              role="tab"
+              id="leaderboard-bowler-tab"
+              aria-controls="leaderboard-bowler-panel"
+              aria-selected="false"
+              tabindex="-1">Bowler</button>
+      <button class="leaderboard-tab leaderboard-tab--fielder"
+              type="button"
+              role="tab"
+              id="leaderboard-fielder-tab"
+              aria-controls="leaderboard-fielder-panel"
+              aria-selected="false"
+              tabindex="-1">Fielder</button>
     </div>
+    <div class="leaderboard-panels">
+      <div class="leaderboard-panel"
+           id="leaderboard-mvp-panel"
+           role="tabpanel"
+           aria-labelledby="leaderboard-mvp-tab">
+        {% include "components/ranking.html" with title="Most valuable player" eyebrow="ALL-ROUND IMPACT" rows=stats.mvp kind="mvp" unit="PTS" %}
+      </div>
+      <div class="leaderboard-panel"
+           id="leaderboard-batsman-panel"
+           role="tabpanel"
+           aria-labelledby="leaderboard-batsman-tab"
+           hidden>
+        {% include "components/ranking.html" with title="Most runs" eyebrow="ORANGE CAP · BATTING" rows=stats.batting kind="batting" unit="RUNS" %}
+      </div>
+      <div class="leaderboard-panel"
+           id="leaderboard-bowler-panel"
+           role="tabpanel"
+           aria-labelledby="leaderboard-bowler-tab"
+           hidden>
+        {% include "components/ranking.html" with title="Most wickets" eyebrow="PURPLE CAP · BOWLING" rows=stats.bowling kind="bowling" unit="WKTS" %}
+      </div>
+      <div class="leaderboard-panel"
+           id="leaderboard-fielder-panel"
+           role="tabpanel"
+           aria-labelledby="leaderboard-fielder-tab"
+           hidden>
+        {% include "components/ranking.html" with title="Fielding contributions" eyebrow="SAFE HANDS" rows=stats.fielding kind="fielding" unit="DISM." %}
+      </div>
+    </div>
+    <section class="leaderboard-extras" aria-labelledby="leaderboard-extras-title">
+      <div class="section-head">
+        <div>
+          <p class="eyebrow">MORE WAYS TO MAKE AN IMPACT</p>
+          <h2 id="leaderboard-extras-title">Season records.</h2>
+        </div>
+      </div>
+      <div class="leaderboard-grid leaderboard-secondary">
+        {% include "components/ranking.html" with title="Most dot balls" eyebrow="BUILDING THE PRESSURE" rows=stats.dot_balls kind="dots" unit="DOTS" %}
+        {% include "components/ranking.html" with title="Most appearances" eyebrow="SHOWING UP FOR THE TEAM" rows=stats.appearances kind="appearances" unit="MATCHES" %}
+      </div>
+    </section>
     <p class="form-note stats-disclaimer">Figures reflect the available scorecards and recorded deliveries. Missing historical detail is not inferred. MVP: 1 point per run, 7 per four, 9 per six and 25 per wicket.</p>
   </section>
 {% endblock %}
